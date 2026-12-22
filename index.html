@@ -3,75 +3,100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شبكة فروع وتوزيع الشركة - خريطة مصر التفاعلية</title>
+  <title>شبكة فروع وتوزيع الشركة - خريطة مصر الرقمية (تظليل النطاقات)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { font-family: 'Cairo', sans-serif; box-sizing: border-box; }
-    body { margin: 0; background: #eef4fa; overflow-x: hidden; }
-    .map-container { position: relative; width: 100%; height: calc(100vh - 68px); min-height: 580px; }
+    body { margin: 0; background: #060d1a; color: #e2e8f0; overflow-x: hidden; }
+    .map-container { position: relative; width: 100%; height: calc(100vh - 68px); min-height: 600px; }
     svg { width: 100%; height: 100%; display: block; }
+    .glass-panel {
+      background: rgba(11, 20, 38, 0.84);
+      backdrop-filter: blur(14px);
+      border-color: rgba(56, 189, 248, 0.18);
+    }
+    .gov-zone {
+      stroke: rgba(226, 232, 240, 0.35);
+      stroke-width: 1.2;
+      transition: fill-opacity 0.3s ease, stroke-width 0.3s ease, opacity 0.3s ease;
+      cursor: pointer;
+    }
+    .gov-zone:hover {
+      fill-opacity: 0.42 !important;
+      stroke: #ffffff;
+      stroke-width: 2;
+    }
     .route-line {
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
       transition: opacity 0.3s ease, stroke-width 0.3s ease;
     }
+    .route-halo {
+      fill: none;
+      stroke: #030712;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.78;
+      transition: opacity 0.3s ease;
+    }
     .route-spread {
       stroke-dasharray: 1000;
       stroke-dashoffset: 1000;
-      animation: spreadOut 1.8s ease-out forwards;
+      animation: spreadOut 1.5s ease-out forwards;
     }
     @keyframes spreadOut {
       to { stroke-dashoffset: 0; }
     }
-    .route-flow {
-      stroke-dasharray: 8 6;
-      animation: dashFlow 1.2s linear infinite;
-    }
-    @keyframes dashFlow {
-      from { stroke-dashoffset: 28; }
-      to { stroke-dashoffset: 0; }
-    }
     .origin-pulse {
-      animation: pulseRing 2s ease-out infinite;
+      animation: pulseRing 2.1s ease-out infinite;
       transform-origin: center;
       transform-box: fill-box;
     }
     @keyframes pulseRing {
-      0% { transform: scale(1); opacity: 0.85; }
-      100% { transform: scale(2.8); opacity: 0; }
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(2.9); opacity: 0; }
     }
     .marker-group { cursor: pointer; transition: transform 0.2s ease; }
-    .marker-group:hover { transform: scale(1.12); transform-box: fill-box; transform-origin: center; }
-    .dimmed { opacity: 0.16 !important; }
+    .marker-group:hover { transform: scale(1.1); transform-box: fill-box; transform-origin: center; }
+    .dimmed { opacity: 0.12 !important; }
     .sidebar-scroll::-webkit-scrollbar { width: 5px; }
-    .sidebar-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 10px; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800">
+<body class="bg-[#060d1a] text-slate-100">
 
   <!-- Header -->
-  <header class="bg-white border-b border-slate-200 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+  <header class="glass-panel border-b px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-20 relative">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-amber-600 text-white flex items-center justify-center font-extrabold text-lg shadow">م</div>
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-[0_0_20px_rgba(34,211,238,0.45)]">م</div>
       <div>
-        <h1 class="text-lg md:text-xl font-extrabold text-slate-900 leading-tight">شبكة فروع وتوزيع الشركة</h1>
-        <p class="text-xs text-slate-500">5 فروع رئيسية • فرع قادم (الغربية) • 16 مركز توزيع (شامل المنيا)</p>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg md:text-xl font-extrabold text-white leading-tight">شبكة فروع وتوزيع الشركة</h1>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">LIVE GIS</span>
+        </div>
+        <p class="text-xs text-slate-400">تظليل نطاق كل محافظة حسب الفرع التابع له • 6 فروع ومخازن</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button id="replayBtn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shadow-sm flex items-center gap-1.5">
-        <span>إعادة تشغيل الانتشار</span>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="toggleZonesBtn" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-xs sm:text-sm font-bold transition">
+        إخفاء/إظهار التظليل
       </button>
-      <button id="resetBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold transition">
+      <button id="toggleLabelsBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 text-xs sm:text-sm font-bold transition">
+        إخفاء/إظهار الأسماء
+      </button>
+      <button id="replayBtn" class="px-3.5 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-[0_0_16px_rgba(34,211,238,0.35)]">
+        إعادة الانتشار
+      </button>
+      <button id="resetBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 text-xs sm:text-sm font-bold transition">
         عرض الكل
       </button>
-      <div class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
-        <button id="zoomIn" class="w-7 h-7 rounded bg-white hover:bg-slate-50 font-bold text-slate-700 shadow-sm">+</button>
-        <button id="zoomOut" class="w-7 h-7 rounded bg-white hover:bg-slate-50 font-bold text-slate-700 shadow-sm">-</button>
+      <div class="hidden sm:flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-700/70">
+        <button id="zoomIn" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 font-bold text-cyan-300">+</button>
+        <button id="zoomOut" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 font-bold text-cyan-300">-</button>
       </div>
     </div>
   </header>
@@ -79,94 +104,100 @@
   <!-- Main Layout -->
   <div class="flex flex-col lg:flex-row map-container">
     <!-- Sidebar -->
-    <aside class="w-full lg:w-80 bg-white border-l border-slate-200 p-4 overflow-y-auto sidebar-scroll shadow-sm z-10 flex flex-col gap-4">
+    <aside class="w-full lg:w-80 glass-panel border-l p-4 overflow-y-auto sidebar-scroll z-10 flex flex-col gap-4">
       <div>
-        <h2 class="text-sm font-extrabold text-slate-800 mb-2">دليل الخريطة والفلاتر</h2>
-        <p class="text-xs text-slate-500 mb-3">اضغط على أي فرع رئيسي لعرض خطوط انتشاره ومناطقه التابعة فقط:</p>
+        <h2 class="text-sm font-extrabold text-cyan-200 mb-1.5">دليل الفروع والفلاتر</h2>
+        <p class="text-xs text-slate-400 mb-3">اضغط على أي فرع لإبراز نطاق محافظاته ومساراته فقط:</p>
         <div id="branchFilters" class="space-y-2"></div>
       </div>
 
-      <div class="border-t border-slate-200 pt-3">
-        <h3 class="text-xs font-bold text-slate-600 mb-2">رموز إضافية</h3>
-        <div class="space-y-2 text-xs">
+      <div class="border-t border-slate-700/70 pt-3">
+        <h3 class="text-xs font-bold text-slate-300 mb-2">مفتاح الخريطة الرقمية</h3>
+        <div class="space-y-2 text-xs text-slate-300">
           <div class="flex items-center gap-2">
-            <span class="w-4 h-4 rounded-full bg-emerald-600 inline-flex items-center justify-center text-white text-[10px] font-bold">★</span>
-            <span>الفرع القادم: الغربية (قريباً)</span>
+            <span class="w-3.5 h-3.5 rounded-sm bg-sky-400/35 border border-sky-300 inline-block"></span>
+            <span>نطاق تغطية المحافظة بالكامل</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full bg-sky-700 inline-block border-2 border-white shadow"></span>
-            <span>مراكز التوزيع والفروع (16 مركزاً)</span>
+            <span class="w-4 h-4 rounded-full bg-emerald-400 inline-flex items-center justify-center text-slate-950 text-[10px] font-extrabold">★</span>
+            <span>فرع الغربية القادم</span>
           </div>
         </div>
       </div>
 
       <!-- Details Card -->
-      <div id="infoCard" class="mt-auto bg-slate-50 border border-slate-200 rounded-xl p-3.5 shadow-inner">
-        <div class="text-xs font-bold text-indigo-600 mb-1">بطاقة التفاصيل</div>
-        <h3 id="infoTitle" class="text-base font-extrabold text-slate-900">كل شبكة التوزيع</h3>
-        <p id="infoDesc" class="text-xs text-slate-600 mt-1 leading-relaxed">
-          يعرض هذا المخطط خروج الأسهم وانتشارها من الفروع الرئيسية الخمسة (القاهرة، الإسكندرية، أسيوط، الأقصر، الإسماعيلية) نحو مراكز التوزيع الـ 16 المحددة.
-        </p>
+      <div id="infoCard" class="mt-auto bg-slate-900/80 border border-cyan-500/25 rounded-xl p-3.5">
+        <div class="text-[11px] font-bold text-cyan-400 mb-1">بطاقة التحليل</div>
+        <h3 id="infoTitle" class="text-base font-extrabold text-white">كل شبكة التوزيع</h3>
+        <p id="infoDesc" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
         <div id="infoTags" class="flex flex-wrap gap-1.5 mt-2.5"></div>
       </div>
     </aside>
 
     <!-- Map Area -->
-    <main class="flex-1 relative bg-gradient-to-b from-[#d7e9f7] via-[#e8f2fa] to-[#dcebf7] overflow-hidden">
-      <svg id="egyptSvg" viewBox="0 0 900 720" xmlns="http://www.w3.org/2000/svg">
+    <main class="flex-1 relative overflow-hidden" style="background: radial-gradient(circle at 55% 42%, #112647 0%, #091529 58%, #050b16 100%);">
+      <svg id="egyptSvg" viewBox="0 0 960 760" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.22" />
+          <pattern id="techGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(56,189,248,0.08)" stroke-width="1" />
+          </pattern>
+          <filter id="neonGlow" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="2.6" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
           </filter>
-          <linearGradient id="landGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#f7ecd2" />
-            <stop offset="55%" stop-color="#efe0bc" />
-            <stop offset="100%" stop-color="#e3cfa0" />
+          <linearGradient id="nileNeon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#0284c7" />
           </linearGradient>
-          <linearGradient id="nileGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#5bb2e6" />
-            <stop offset="100%" stop-color="#3c91c9" />
-          </linearGradient>
-          <marker id="arrow-cairo" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+          <marker id="arrow-cairo" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff2e63" stroke="#030712" stroke-width="0.9" />
           </marker>
-          <marker id="arrow-alex" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+          <marker id="arrow-alex" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" stroke="#030712" stroke-width="0.9" />
           </marker>
-          <marker id="arrow-assiut" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#9333ea" />
+          <marker id="arrow-gharbia" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#22ff88" stroke="#030712" stroke-width="0.9" />
           </marker>
-          <marker id="arrow-luxor" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+          <marker id="arrow-assiut" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e879f9" stroke="#030712" stroke-width="0.9" />
           </marker>
-          <marker id="arrow-ismailia" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+          <marker id="arrow-luxor" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#facc15" stroke="#030712" stroke-width="0.9" />
+          </marker>
+          <marker id="arrow-ismailia" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00f5d4" stroke="#030712" stroke-width="0.9" />
           </marker>
         </defs>
 
+        <!-- Background Grid -->
+        <rect width="960" height="760" fill="url(#techGrid)" />
+
         <g id="mapContent" transform="translate(0,0) scale(1)">
-          <!-- Water Labels -->
-          <text x="450" y="55" text-anchor="middle" fill="#1e5f8a" font-size="22" font-weight="800" opacity="0.85">البحر المتوسط</text>
-          <text x="795" y="490" text-anchor="middle" fill="#1e5f8a" font-size="22" font-weight="800" opacity="0.85" transform="rotate(-52 795 490)">البحر الأحمر</text>
+          <!-- Sea Labels -->
+          <text x="455" y="46" text-anchor="middle" fill="#38bdf8" font-size="20" font-weight="800" opacity="0.65" letter-spacing="2">البحر المتوسط</text>
+          <text x="825" y="535" text-anchor="middle" fill="#38bdf8" font-size="20" font-weight="800" opacity="0.65" transform="rotate(-53 825 535)">البحر الأحمر</text>
 
-          <!-- Stylized Egypt Landmass -->
-          <path d="M 120 120 L 210 118 L 290 128 L 370 125 L 445 112 L 515 108 L 570 125 L 615 130 L 675 115 L 705 128 L 722 215 L 745 270 L 722 295 L 690 345 L 650 322 L 625 272 L 605 235 L 580 218 L 605 270 L 668 355 L 718 450 L 760 560 L 795 625 L 770 645 L 635 645 L 545 645 L 440 645 L 220 645 L 145 550 L 125 380 L 118 220 Z"
-                fill="url(#landGrad)" stroke="#b89f6e" stroke-width="2.5" filter="url(#shadow)" />
+          <!-- Base Egypt Silhouette -->
+          <path d="M 95 95 L 220 95 L 330 112 L 420 105 L 500 92 L 570 108 L 620 115 L 680 98 L 718 118 L 732 215 L 758 275 L 725 305 L 682 355 L 635 322 L 605 255 L 580 228 L 615 295 L 685 405 L 755 555 L 810 660 L 765 685 L 635 685 L 590 725 L 545 685 L 185 685 L 115 575 L 98 360 Z"
+                fill="#0a1628" stroke="#1e3a5f" stroke-width="2" />
 
-          <!-- Delta Green Tint -->
-          <path d="M 410 122 L 555 118 L 580 185 L 540 235 L 485 232 L 435 190 Z" fill="#cde3b5" opacity="0.72" />
+          <!-- Shaded Governorate Coverage Zones -->
+          <g id="zonesLayer"></g>
 
           <!-- Nile River & Branches -->
-          <path d="M 595 645 C 600 590 592 545 572 505 C 555 470 515 445 505 405 C 498 370 500 320 510 275 C 516 245 520 225 516 205"
-                fill="none" stroke="url(#nileGrad)" stroke-width="8" stroke-linecap="round" />
-          <path d="M 516 205 C 495 170 460 155 425 130" fill="none" stroke="#4ba3d9" stroke-width="4" stroke-linecap="round" />
-          <path d="M 516 205 C 530 175 548 155 560 128" fill="none" stroke="#4ba3d9" stroke-width="4" stroke-linecap="round" />
-          <path d="M 588 645 C 575 615 565 595 578 575" fill="none" stroke="#4ba3d9" stroke-width="10" stroke-linecap="round" opacity="0.65" />
+          <path d="M 595 705 C 600 635 588 575 568 525 C 545 475 512 440 505 395 C 498 350 502 295 514 245 C 518 225 520 212 516 196"
+                fill="none" stroke="url(#nileNeon)" stroke-width="5" stroke-linecap="round" opacity="0.45" />
+          <path d="M 516 196 C 492 162 458 145 422 122" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.4" />
+          <path d="M 516 196 C 534 166 552 142 565 114" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.4" />
 
           <!-- Layers -->
           <g id="routesLayer"></g>
           <g id="dotsLayer"></g>
           <g id="pulsesLayer"></g>
+          <g id="govLabelsLayer"></g>
           <g id="markersLayer"></g>
         </g>
       </svg>
@@ -174,118 +205,177 @@
   </div>
 
   <script>
-    const MAIN_BRANCHES = [
-      {
-        id: 'cairo',
-        name: 'الفرع الرئيسي (القاهرة)',
-        short: 'القاهرة',
-        x: 525, y: 245,
-        color: '#dc2626',
-        markerId: 'arrow-cairo',
-        desc: 'المركز الرئيسي للشركة، يغطي القاهرة الكبرى وشرق وغرب الدلتا ويتكامل مع خطوط التوزيع نحو الصعيد.'
-      },
+    const WAREHOUSES = [
       {
         id: 'alex',
-        name: 'الفرع الثاني (الإسكندرية)',
+        name: 'مخزن الإسكندرية',
         short: 'الإسكندرية',
-        x: 422, y: 142,
-        color: '#2563eb',
+        x: 418, y: 132,
+        color: '#38bdf8',
         markerId: 'arrow-alex',
-        desc: 'فرع الساحل الشمالي وغرب الدلتا، يخدم مرسى مطروح والبحيرة وكفر الشيخ.'
+        isStar: false,
+        desc: 'يغطي مرسى مطروح، البحيرة، والدقهلية.'
       },
       {
-        id: 'assiut',
-        name: 'الفرع الثالث (أسيوط)',
-        short: 'أسيوط',
-        x: 505, y: 398,
-        color: '#9333ea',
-        markerId: 'arrow-assiut',
-        desc: 'الفرع الثالث في قلب الصعيد، يخدم محافظة المنيا شمالاً وسوهاج جنوباً.'
+        id: 'cairo',
+        name: 'فرع القاهرة',
+        short: 'القاهرة',
+        x: 525, y: 242,
+        color: '#ff2e63',
+        markerId: 'arrow-cairo',
+        isStar: false,
+        desc: 'يغطي الجيزة، بني سويف، الفيوم، الشرقية، و6 أكتوبر.'
       },
       {
-        id: 'luxor',
-        name: 'الفرع الرابع (الأقصر)',
-        short: 'الأقصر',
-        x: 585, y: 492,
-        color: '#d97706',
-        markerId: 'arrow-luxor',
-        desc: 'الفرع الرابع لجنوب الصعيد والبحر الأحمر، يخدم قنا وأسوان والغردقة.'
+        id: 'gharbia',
+        name: 'فرع الغربية (القادم)',
+        short: 'الغربية',
+        x: 492, y: 184,
+        color: '#22ff88',
+        markerId: 'arrow-gharbia',
+        isStar: true,
+        desc: 'يغطي كفر الشيخ، المنوفية، والقليوبية.'
       },
       {
         id: 'ismailia',
-        name: 'الفرع الخامس (الإسماعيلية)',
+        name: 'فرع الإسماعيلية',
         short: 'الإسماعيلية',
-        x: 598, y: 215,
-        color: '#0d9488',
+        x: 602, y: 205,
+        color: '#00f5d4',
         markerId: 'arrow-ismailia',
-        desc: 'فرع إقليم القناة وسيناء، يخدم بورسعيد والسويس وشمال وجنوب سيناء.'
+        isStar: false,
+        desc: 'يغطي السويس، بورسعيد، شمال سيناء، جنوب سيناء، ودمياط.'
+      },
+      {
+        id: 'luxor',
+        name: 'فرع الأقصر',
+        short: 'الأقصر',
+        x: 588, y: 515,
+        color: '#facc15',
+        markerId: 'arrow-luxor',
+        isStar: false,
+        desc: 'يغطي قنا، أسوان، البحر الأحمر، والوادي الجديد.'
+      },
+      {
+        id: 'assiut',
+        name: 'فرع أسيوط',
+        short: 'أسيوط',
+        x: 508, y: 418,
+        color: '#e879f9',
+        markerId: 'arrow-assiut',
+        isStar: false,
+        desc: 'يغطي سوهاج والمنيا.'
       }
     ];
 
-    const UPCOMING_BRANCH = {
-      id: 'gharbia',
-      name: 'الفرع القادم - الغربية (قريباً)',
-      short: 'الغربية (قريباً)',
-      x: 492, y: 185,
-      color: '#16a34a',
-      desc: 'فرع استراتيجي قادم في قلب الدلتا لتعزيز سرعة التوزيع في محافظات الوسط.'
-    };
+    // Polygons showing the full geographic coverage area of each governorate
+    const GOV_ZONES = [
+      // Alexandria branch (Blue)
+      { id: 'matrouh', name: 'مطروح', parent: 'alex', d: 'M 95 95 L 220 95 L 330 112 L 385 108 L 375 235 L 415 280 L 435 315 L 435 360 L 98 360 Z' },
+      { id: 'beheira', name: 'البحيرة', parent: 'alex', d: 'M 385 108 L 420 105 L 470 102 L 470 215 L 375 235 Z' },
+      { id: 'dakahlia', name: 'الدقهلية', parent: 'alex', d: 'M 520 108 L 570 108 L 580 160 L 535 170 L 515 155 Z' },
 
-    // Exact 16 pinned distribution centers (15 original + Minya added)
-    const DISTRIBUTION_CENTERS = [
-      { id: 'matrouh', name: 'مرسى مطروح', x: 265, y: 140, parent: 'alex' },
-      { id: 'kafr', name: 'كفر الشيخ', x: 488, y: 145, parent: 'alex' },
-      { id: 'beheira', name: 'البحيرة', x: 452, y: 188, parent: 'alex' },
-      { id: 'dakahlia', name: 'الدقهلية', x: 528, y: 142, parent: 'cairo' },
-      { id: 'mansoura', name: 'المنصورة', x: 522, y: 170, parent: 'cairo' },
-      { id: 'zagazig', name: 'الزقازيق', x: 548, y: 196, parent: 'cairo' },
-      { id: 'giza', name: 'الجيزة', x: 498, y: 262, parent: 'cairo' },
-      { id: 'portsaid', name: 'بورسعيد', x: 582, y: 135, parent: 'ismailia' },
-      { id: 'arish', name: 'شمال سيناء (العريش)', x: 678, y: 155, parent: 'ismailia' },
-      { id: 'suez', name: 'السويس', x: 618, y: 248, parent: 'ismailia' },
-      { id: 'sharm', name: 'جنوب سيناء (شرم الشيخ)', x: 695, y: 332, parent: 'ismailia' },
-      { id: 'hurghada', name: 'البحر الأحمر (الغردقة)', x: 675, y: 405, parent: 'luxor' },
-      { id: 'minya', name: 'المنيا', x: 495, y: 338, parent: 'assiut' },
-      { id: 'sohag', name: 'سوهاج', x: 535, y: 445, parent: 'assiut' },
-      { id: 'qena', name: 'قنا', x: 565, y: 465, parent: 'luxor' },
-      { id: 'aswan', name: 'أسوان', x: 608, y: 560, parent: 'luxor' }
+      // Cairo branch (Crimson)
+      { id: 'october', name: '6 أكتوبر', parent: 'cairo', d: 'M 375 235 L 470 215 L 485 285 L 435 315 L 415 280 Z' },
+      { id: 'giza', name: 'الجيزة', parent: 'cairo', d: 'M 470 215 L 545 215 L 545 295 L 485 285 Z' },
+      { id: 'faiyum', name: 'الفيوم', parent: 'cairo', d: 'M 435 315 L 485 285 L 495 345 L 435 355 Z' },
+      { id: 'benisuef', name: 'بني سويف', parent: 'cairo', d: 'M 485 285 L 545 295 L 545 350 L 495 345 Z' },
+      { id: 'sharqia', name: 'الشرقية', parent: 'cairo', d: 'M 535 170 L 580 160 L 595 235 L 545 235 Z' },
+
+      // Gharbia branch (Emerald)
+      { id: 'kafr', name: 'كفر الشيخ', parent: 'gharbia', d: 'M 470 102 L 500 92 L 520 108 L 515 155 L 470 155 Z' },
+      { id: 'monufia', name: 'المنوفية', parent: 'gharbia', d: 'M 470 155 L 515 155 L 515 215 L 470 215 Z' },
+      { id: 'qalyubia', name: 'القليوبية', parent: 'gharbia', d: 'M 515 170 L 545 170 L 545 235 L 515 235 Z' },
+
+      // Ismailia branch (Teal)
+      { id: 'damietta', name: 'دمياط', parent: 'ismailia', d: 'M 540 102 L 578 108 L 580 135 L 540 130 Z' },
+      { id: 'portsaid', name: 'بورسعيد', parent: 'ismailia', d: 'M 578 108 L 620 115 L 620 155 L 580 155 Z' },
+      { id: 'suez', name: 'السويس', parent: 'ismailia', d: 'M 580 215 L 645 215 L 655 275 L 585 275 Z' },
+      { id: 'northsinai', name: 'شمال سيناء', parent: 'ismailia', d: 'M 620 115 L 680 98 L 718 118 L 732 215 L 605 238 Z' },
+      { id: 'southsinai', name: 'جنوب سيناء', parent: 'ismailia', d: 'M 605 238 L 732 215 L 758 275 L 725 305 L 682 355 L 635 322 Z' },
+
+      // Assiut branch (Magenta)
+      { id: 'minya', name: 'المنيا', parent: 'assiut', d: 'M 435 355 L 585 350 L 605 405 L 435 405 Z' },
+      { id: 'sohag', name: 'سوهاج', parent: 'assiut', d: 'M 435 405 L 605 405 L 635 455 L 435 455 Z' },
+
+      // Luxor branch (Gold)
+      { id: 'newvalley', name: 'الوادي الجديد', parent: 'luxor', d: 'M 98 360 L 435 360 L 435 455 L 555 455 L 555 685 L 185 685 L 115 575 Z' },
+      { id: 'qena', name: 'قنا', parent: 'luxor', d: 'M 555 455 L 635 455 L 655 525 L 555 525 Z' },
+      { id: 'aswan', name: 'أسوان', parent: 'luxor', d: 'M 555 525 L 665 525 L 710 605 L 765 685 L 635 685 L 590 725 L 545 685 Z' },
+      { id: 'hurghada', name: 'البحر الأحمر', parent: 'luxor', d: 'M 605 275 L 685 405 L 755 555 L 810 660 L 765 685 L 710 605 L 655 525 L 635 455 L 605 405 Z' }
+    ];
+
+    const ALL_PROVINCES = [
+      { id: 'matrouh', name: 'مطروح', x: 245, y: 225, parent: 'alex' },
+      { id: 'beheira', name: 'البحيرة', x: 430, y: 175, parent: 'alex' },
+      { id: 'dakahlia', name: 'الدقهلية', x: 545, y: 142, parent: 'alex' },
+
+      { id: 'giza', name: 'الجيزة', x: 505, y: 268, parent: 'cairo' },
+      { id: 'october', name: '6 أكتوبر', x: 415, y: 278, parent: 'cairo' },
+      { id: 'benisuef', name: 'بني سويف', x: 512, y: 322, parent: 'cairo' },
+      { id: 'faiyum', name: 'الفيوم', x: 462, y: 328, parent: 'cairo' },
+      { id: 'sharqia', name: 'الشرقية', x: 564, y: 200, parent: 'cairo' },
+
+      { id: 'kafr', name: 'كفر الشيخ', x: 495, y: 124, parent: 'gharbia' },
+      { id: 'monufia', name: 'المنوفية', x: 486, y: 198, parent: 'gharbia' },
+      { id: 'qalyubia', name: 'القليوبية', x: 526, y: 218, parent: 'gharbia' },
+
+      { id: 'damietta', name: 'دمياط', x: 558, y: 112, parent: 'ismailia' },
+      { id: 'portsaid', name: 'بورسعيد', x: 598, y: 124, parent: 'ismailia' },
+      { id: 'suez', name: 'السويس', x: 625, y: 245, parent: 'ismailia' },
+      { id: 'northsinai', name: 'شمال سيناء', x: 678, y: 172, parent: 'ismailia' },
+      { id: 'southsinai', name: 'جنوب سيناء', x: 688, y: 305, parent: 'ismailia' },
+
+      { id: 'minya', name: 'المنيا', x: 505, y: 378, parent: 'assiut' },
+      { id: 'sohag', name: 'سوهاج', x: 545, y: 440, parent: 'assiut' },
+
+      { id: 'qena', name: 'قنا', x: 598, y: 488, parent: 'luxor' },
+      { id: 'hurghada', name: 'البحر الأحمر', x: 705, y: 490, parent: 'luxor' },
+      { id: 'aswan', name: 'أسوان', x: 615, y: 635, parent: 'luxor' },
+      { id: 'newvalley', name: 'الوادي الجديد', x: 315, y: 555, parent: 'luxor' }
     ];
 
     const ROUTES = [
-      // Cairo
-      { from: 'cairo', to: 'giza', d: 'M 525 245 Q 512 250 498 262' },
-      { from: 'cairo', to: 'zagazig', d: 'M 525 245 Q 535 220 548 196' },
-      { from: 'cairo', to: 'mansoura', d: 'M 525 245 Q 532 205 522 170' },
-      { from: 'cairo', to: 'dakahlia', d: 'M 525 245 Q 545 190 528 142' },
-      // Alex
-      { from: 'alex', to: 'matrouh', d: 'M 422 142 Q 345 128 265 140' },
-      { from: 'alex', to: 'beheira', d: 'M 422 142 Q 438 168 452 188' },
-      { from: 'alex', to: 'kafr', d: 'M 422 142 Q 456 136 488 145' },
-      // Assiut (including Minya!)
-      { from: 'assiut', to: 'minya', d: 'M 505 398 Q 492 368 495 338' },
-      { from: 'assiut', to: 'sohag', d: 'M 505 398 Q 516 425 535 445' },
-      // Luxor
-      { from: 'luxor', to: 'qena', d: 'M 585 492 Q 578 476 565 465' },
-      { from: 'luxor', to: 'aswan', d: 'M 585 492 Q 604 526 608 560' },
-      { from: 'luxor', to: 'hurghada', d: 'M 585 492 Q 640 462 675 405' },
-      // Ismailia
-      { from: 'ismailia', to: 'portsaid', d: 'M 598 215 Q 592 172 582 135' },
-      { from: 'ismailia', to: 'arish', d: 'M 598 215 Q 635 178 678 155' },
-      { from: 'ismailia', to: 'suez', d: 'M 598 215 Q 608 232 618 248' },
-      { from: 'ismailia', to: 'sharm', d: 'M 598 215 Q 658 268 695 332' }
+      { from: 'alex', to: 'matrouh', d: 'M 418 132 Q 320 155 245 225' },
+      { from: 'alex', to: 'beheira', d: 'M 418 132 Q 425 152 430 175' },
+      { from: 'alex', to: 'dakahlia', d: 'M 418 132 Q 480 124 545 142' },
+      { from: 'cairo', to: 'giza', d: 'M 525 242 Q 514 256 505 268' },
+      { from: 'cairo', to: 'october', d: 'M 525 242 Q 470 258 415 278' },
+      { from: 'cairo', to: 'benisuef', d: 'M 525 242 Q 518 282 512 322' },
+      { from: 'cairo', to: 'faiyum', d: 'M 525 242 Q 492 285 462 328' },
+      { from: 'cairo', to: 'sharqia', d: 'M 525 242 Q 545 220 564 200' },
+      { from: 'gharbia', to: 'kafr', d: 'M 492 184 Q 494 152 495 124' },
+      { from: 'gharbia', to: 'monufia', d: 'M 492 184 Q 488 190 486 198' },
+      { from: 'gharbia', to: 'qalyubia', d: 'M 492 184 Q 510 202 526 218' },
+      { from: 'ismailia', to: 'damietta', d: 'M 602 205 Q 582 155 558 112' },
+      { from: 'ismailia', to: 'portsaid', d: 'M 602 205 Q 600 162 598 124' },
+      { from: 'ismailia', to: 'suez', d: 'M 602 205 Q 614 226 625 245' },
+      { from: 'ismailia', to: 'northsinai', d: 'M 602 205 Q 642 186 678 172' },
+      { from: 'ismailia', to: 'southsinai', d: 'M 602 205 Q 652 256 688 305' },
+      { from: 'assiut', to: 'minya', d: 'M 508 418 Q 506 398 505 378' },
+      { from: 'assiut', to: 'sohag', d: 'M 508 418 Q 528 430 545 440' },
+      { from: 'luxor', to: 'qena', d: 'M 588 515 Q 594 500 598 488' },
+      { from: 'luxor', to: 'hurghada', d: 'M 588 515 Q 652 502 705 490' },
+      { from: 'luxor', to: 'aswan', d: 'M 588 515 Q 605 575 615 635' },
+      { from: 'luxor', to: 'newvalley', d: 'M 588 515 Q 445 538 315 555' }
     ];
 
+    const zonesLayer = document.getElementById('zonesLayer');
     const routesLayer = document.getElementById('routesLayer');
     const dotsLayer = document.getElementById('dotsLayer');
     const pulsesLayer = document.getElementById('pulsesLayer');
+    const govLabelsLayer = document.getElementById('govLabelsLayer');
     const markersLayer = document.getElementById('markersLayer');
     const branchFilters = document.getElementById('branchFilters');
+    const mapContent = document.getElementById('mapContent');
 
     let activeFilter = null;
+    let showLabels = true;
+    let showZones = true;
     let zoomScale = 1;
 
     function starPath(cx, cy, outerR, innerR) {
-      let pts = [];
+      const pts = [];
       for (let i = 0; i < 10; i++) {
         const angle = (Math.PI / 5) * i - Math.PI / 2;
         const r = i % 2 === 0 ? outerR : innerR;
@@ -296,53 +386,115 @@
 
     function renderFilters() {
       branchFilters.innerHTML = '';
-      MAIN_BRANCHES.forEach(b => {
+      WAREHOUSES.forEach(w => {
         const btn = document.createElement('button');
-        btn.className = 'w-full flex items-center justify-between px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 transition text-right text-xs font-bold';
-        btn.dataset.branch = b.id;
-        const count = DISTRIBUTION_CENTERS.filter(c => c.parent === b.id).length;
+        const isSelected = activeFilter === w.id;
+        btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-lg border transition text-right text-xs font-bold ${
+          isSelected ? 'border-cyan-300 bg-slate-800/90 ring-1 ring-cyan-300/60' : 'border-slate-700/70 bg-slate-900/50 hover:bg-slate-800/70'
+        }`;
+        const count = ALL_PROVINCES.filter(p => p.parent === w.id).length;
         btn.innerHTML = `
           <span class="flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${b.color}"></span>
-            <span>${b.name}</span>
+            <span class="w-3.5 h-3.5 rounded-full inline-block" style="background:${w.color}; box-shadow:0 0 9px ${w.color}"></span>
+            <span class="text-slate-100">${w.name}</span>
           </span>
-          <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${count}</span>
+          <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-950/80 border border-slate-700 text-cyan-200">${count}</span>
         `;
-        btn.onclick = () => selectBranch(b.id);
+        btn.onclick = () => selectWarehouse(w.id);
         branchFilters.appendChild(btn);
       });
     }
 
+    function selectWarehouse(id) {
+      activeFilter = activeFilter === id ? null : id;
+      renderFilters();
+      renderMap(false);
+      const w = WAREHOUSES.find(item => item.id === activeFilter);
+      if (w) {
+        const targets = ALL_PROVINCES.filter(p => p.parent === w.id).map(p => p.name);
+        setInfoCard(w.name, w.desc, targets, w.color);
+      } else {
+        resetInfoCard();
+      }
+    }
+
+    function setInfoCard(title, desc, tags, color = '#38bdf8') {
+      document.getElementById('infoTitle').textContent = title;
+      document.getElementById('infoDesc').textContent = desc;
+      const tagsEl = document.getElementById('infoTags');
+      tagsEl.innerHTML = '';
+      tags.forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full text-slate-950';
+        span.style.background = color;
+        span.textContent = t;
+        tagsEl.appendChild(span);
+      });
+    }
+
+    function resetInfoCard() {
+      setInfoCard(
+        'كل شبكة التوزيع',
+        'اضغط على أي محافظة أو فرع لعرض النطاق الجغرافي الكامل للتغطية.',
+        WAREHOUSES.map(w => w.short),
+        '#38bdf8'
+      );
+    }
+
     function renderMap(triggerSpread = true) {
+      zonesLayer.innerHTML = '';
       routesLayer.innerHTML = '';
       dotsLayer.innerHTML = '';
       pulsesLayer.innerHTML = '';
+      govLabelsLayer.innerHTML = '';
       markersLayer.innerHTML = '';
 
-      // 1. Routes with spreading animation
-      ROUTES.forEach((r, idx) => {
-        const branch = MAIN_BRANCHES.find(b => b.id === r.from);
-        const isDimmed = activeFilter && activeFilter !== r.from;
-        const pathId = `route-${idx}`;
+      // 1. Governorate Coverage Zones
+      if (showZones) {
+        GOV_ZONES.forEach(z => {
+          const wh = WAREHOUSES.find(w => w.id === z.parent);
+          const isDimmed = activeFilter && activeFilter !== z.parent;
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          poly.setAttribute('d', z.d);
+          poly.setAttribute('fill', wh.color);
+          poly.setAttribute('fill-opacity', isDimmed ? '0.04' : '0.22');
+          poly.setAttribute('class', `gov-zone ${isDimmed ? 'dimmed' : ''}`);
+          poly.onclick = () => {
+            setInfoCard(z.name, `نطاق المحافظة بالكامل مغطى من ${wh.name}.`, [wh.name], wh.color);
+          };
+          zonesLayer.appendChild(poly);
+        });
+      }
 
-        // Background solid spreading path
+      // 2. Routes with dark halo + neon stroke
+      ROUTES.forEach((r, idx) => {
+        const wh = WAREHOUSES.find(w => w.id === r.from);
+        const isDimmed = activeFilter && activeFilter !== r.from;
+        const delay = triggerSpread ? `${(idx % 5) * 0.1}s` : '0s';
+
+        const halo = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        halo.setAttribute('d', r.d);
+        halo.setAttribute('stroke-width', isDimmed ? '3.4' : '6.2');
+        halo.setAttribute('class', `route-halo ${triggerSpread ? 'route-spread' : ''} ${isDimmed ? 'dimmed' : ''}`);
+        halo.style.animationDelay = delay;
+        routesLayer.appendChild(halo);
+
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('id', pathId);
         path.setAttribute('d', r.d);
-        path.setAttribute('stroke', branch.color);
-        path.setAttribute('stroke-width', isDimmed ? '1.8' : '3');
-        path.setAttribute('marker-end', `url(#${branch.markerId})`);
-        path.setAttribute('class', `route-line ${triggerSpread ? 'route-spread' : 'route-flow'} ${isDimmed ? 'dimmed' : ''}`);
-        path.style.animationDelay = triggerSpread ? `${(idx % 4) * 0.12}s` : '0s';
+        path.setAttribute('stroke', wh.color);
+        path.setAttribute('stroke-width', isDimmed ? '1.8' : '3.6');
+        path.setAttribute('marker-end', `url(#${wh.markerId})`);
+        path.setAttribute('filter', isDimmed ? '' : 'url(#neonGlow)');
+        path.setAttribute('class', `route-line ${triggerSpread ? 'route-spread' : ''} ${isDimmed ? 'dimmed' : ''}`);
+        path.style.animationDelay = delay;
         routesLayer.appendChild(path);
 
-        // Moving dot along route
         if (!isDimmed) {
           const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          dot.setAttribute('r', '4');
+          dot.setAttribute('r', '4.1');
           dot.setAttribute('fill', '#ffffff');
-          dot.setAttribute('stroke', branch.color);
-          dot.setAttribute('stroke-width', '2');
+          dot.setAttribute('stroke', wh.color);
+          dot.setAttribute('stroke-width', '2.2');
           const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
           anim.setAttribute('dur', `${2.1 + (idx % 3) * 0.45}s`);
           anim.setAttribute('repeatCount', 'indefinite');
@@ -352,186 +504,127 @@
         }
       });
 
-      // 2. Pulses at Main Branches
-      MAIN_BRANCHES.forEach(b => {
-        if (activeFilter && activeFilter !== b.id) return;
+      // 3. Origin Pulses
+      WAREHOUSES.forEach(w => {
+        if (activeFilter && activeFilter !== w.id) return;
         const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        ring.setAttribute('cx', b.x);
-        ring.setAttribute('cy', b.y);
-        ring.setAttribute('r', '13');
+        ring.setAttribute('cx', w.x);
+        ring.setAttribute('cy', w.y);
+        ring.setAttribute('r', '12');
         ring.setAttribute('fill', 'none');
-        ring.setAttribute('stroke', b.color);
-        ring.setAttribute('stroke-width', '2.5');
+        ring.setAttribute('stroke', w.color);
+        ring.setAttribute('stroke-width', '2.6');
         ring.setAttribute('class', 'origin-pulse');
         pulsesLayer.appendChild(ring);
       });
 
-      // 3. Distribution Centers (Pins)
-      DISTRIBUTION_CENTERS.forEach(c => {
-        const isDimmed = activeFilter && activeFilter !== c.parent;
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('class', `marker-group ${isDimmed ? 'dimmed' : ''}`);
-        g.onclick = () => showCenterInfo(c);
+      // 4. Province Dots & Labels
+      ALL_PROVINCES.forEach(p => {
+        const isDimmed = activeFilter && activeFilter !== p.parent;
+        const grp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        grp.setAttribute('class', `marker-group ${isDimmed ? 'dimmed' : ''}`);
+        grp.onclick = () => {
+          const wh = WAREHOUSES.find(w => w.id === p.parent);
+          setInfoCard(p.name, `يتم التوزيع إليها من ${wh.name}.`, [wh.name], wh.color);
+        };
 
-        const pin = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        pin.setAttribute('cx', c.x);
-        pin.setAttribute('cy', c.y);
-        pin.setAttribute('r', '6.5');
-        pin.setAttribute('fill', '#0369a1');
-        pin.setAttribute('stroke', '#ffffff');
-        pin.setAttribute('stroke-width', '2');
-        g.appendChild(pin);
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', p.x);
+        circle.setAttribute('cy', p.y);
+        circle.setAttribute('r', '4.6');
+        circle.setAttribute('fill', '#f8fafc');
+        circle.setAttribute('stroke', '#030712');
+        circle.setAttribute('stroke-width', '2');
+        grp.appendChild(circle);
 
-        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        const offsetX = (c.id === 'arish' || c.id === 'sharm' || c.id === 'hurghada' || c.id === 'aswan') ? 12 : -10;
-        const anchor = offsetX > 0 ? 'start' : 'end';
-        label.setAttribute('x', c.x + offsetX);
-        label.setAttribute('y', c.y + 4);
-        label.setAttribute('text-anchor', anchor);
-        label.setAttribute('fill', '#0f172a');
-        label.setAttribute('font-size', '11');
-        label.setAttribute('font-weight', '700');
-        label.style.paintOrder = 'stroke';
-        label.style.stroke = '#ffffff';
-        label.style.strokeWidth = '3px';
-        label.textContent = c.name;
-        g.appendChild(label);
+        if (showLabels) {
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', p.x);
+          text.setAttribute('y', p.y - 8);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('fill', '#f1f5f9');
+          text.setAttribute('font-size', p.id === 'matrouh' || p.id === 'newvalley' ? '16' : '10.5');
+          text.setAttribute('font-weight', '800');
+          text.style.paintOrder = 'stroke';
+          text.style.stroke = '#050b16';
+          text.style.strokeWidth = '3.8px';
+          text.textContent = p.name;
+          govLabelsLayer.appendChild(text);
+        }
 
-        markersLayer.appendChild(g);
+        markersLayer.appendChild(grp);
       });
 
-      // 4. Upcoming Branch (Gharbia)
-      const ug = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      ug.setAttribute('class', `marker-group ${activeFilter ? 'dimmed' : ''}`);
-      ug.onclick = () => showUpcomingInfo();
-      const uc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      uc.setAttribute('cx', UPCOMING_BRANCH.x);
-      uc.setAttribute('cy', UPCOMING_BRANCH.y);
-      uc.setAttribute('r', '10');
-      uc.setAttribute('fill', UPCOMING_BRANCH.color);
-      uc.setAttribute('stroke', '#ffffff');
-      uc.setAttribute('stroke-width', '2');
-      ug.appendChild(uc);
-      const ustar = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      ustar.setAttribute('d', starPath(UPCOMING_BRANCH.x, UPCOMING_BRANCH.y, 6.5, 2.8));
-      ustar.setAttribute('fill', '#ffffff');
-      ug.appendChild(ustar);
-      const ulabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      ulabel.setAttribute('x', UPCOMING_BRANCH.x - 14);
-      ulabel.setAttribute('y', UPCOMING_BRANCH.y + 4);
-      ulabel.setAttribute('text-anchor', 'end');
-      ulabel.setAttribute('fill', '#166534');
-      ulabel.setAttribute('font-size', '11');
-      ulabel.setAttribute('font-weight', '800');
-      ulabel.style.paintOrder = 'stroke';
-      ulabel.style.stroke = '#ffffff';
-      ulabel.style.strokeWidth = '3px';
-      ulabel.textContent = UPCOMING_BRANCH.short;
-      ug.appendChild(ulabel);
-      markersLayer.appendChild(ug);
+      // 5. Warehouse Pins
+      WAREHOUSES.forEach(w => {
+        const isDimmed = activeFilter && activeFilter !== w.id;
+        const grp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        grp.setAttribute('class', `marker-group ${isDimmed ? 'dimmed' : ''}`);
+        grp.onclick = () => selectWarehouse(w.id);
 
-      // 5. Main Branches (Stars)
-      MAIN_BRANCHES.forEach(b => {
-        const isDimmed = activeFilter && activeFilter !== b.id;
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('class', `marker-group ${isDimmed ? 'dimmed' : ''}`);
-        g.onclick = () => selectBranch(b.id);
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', w.x);
+        c.setAttribute('cy', w.y);
+        c.setAttribute('r', w.isStar ? '11' : '9.2');
+        c.setAttribute('fill', w.color);
+        c.setAttribute('stroke', '#030712');
+        c.setAttribute('stroke-width', '2.5');
+        c.setAttribute('filter', 'url(#neonGlow)');
+        grp.appendChild(c);
 
-        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        bg.setAttribute('cx', b.x);
-        bg.setAttribute('cy', b.y);
-        bg.setAttribute('r', '13');
-        bg.setAttribute('fill', b.color);
-        bg.setAttribute('stroke', '#ffffff');
-        bg.setAttribute('stroke-width', '2.5');
-        g.appendChild(bg);
+        if (w.isStar) {
+          const star = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          star.setAttribute('d', starPath(w.x, w.y, 6.2, 2.7));
+          star.setAttribute('fill', '#030712');
+          grp.appendChild(star);
+        }
 
-        const star = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        star.setAttribute('d', starPath(b.x, b.y, 8, 3.5));
-        star.setAttribute('fill', '#fef08a');
-        g.appendChild(star);
+        if (showLabels) {
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', w.x);
+          label.setAttribute('y', w.y - 14);
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('fill', w.color);
+          label.setAttribute('font-size', '12');
+          label.setAttribute('font-weight', '800');
+          label.style.paintOrder = 'stroke';
+          label.style.stroke = '#030712';
+          label.style.strokeWidth = '4.2px';
+          label.textContent = w.short;
+          grp.appendChild(label);
+        }
 
-        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        const labelX = (b.id === 'ismailia' || b.id === 'cairo') ? b.x + 17 : b.x - 17;
-        const anchor = (b.id === 'ismailia' || b.id === 'cairo') ? 'start' : 'end';
-        label.setAttribute('x', labelX);
-        label.setAttribute('y', b.y + 5);
-        label.setAttribute('text-anchor', anchor);
-        label.setAttribute('fill', '#0f172a');
-        label.setAttribute('font-size', '13');
-        label.setAttribute('font-weight', '800');
-        label.style.paintOrder = 'stroke';
-        label.style.stroke = '#ffffff';
-        label.style.strokeWidth = '4px';
-        label.textContent = b.short;
-        g.appendChild(label);
-
-        markersLayer.appendChild(g);
+        markersLayer.appendChild(grp);
       });
-
-      if (triggerSpread) {
-        setTimeout(() => {
-          document.querySelectorAll('.route-spread').forEach(el => {
-            el.classList.remove('route-spread');
-            el.classList.add('route-flow');
-          });
-        }, 1900);
-      }
     }
 
-    function selectBranch(branchId) {
-      activeFilter = branchId;
-      const branch = MAIN_BRANCHES.find(b => b.id === branchId);
-      const children = DISTRIBUTION_CENTERS.filter(c => c.parent === branchId);
-      document.getElementById('infoTitle').textContent = branch.name;
-      document.getElementById('infoDesc').textContent = branch.desc;
-      document.getElementById('infoTags').innerHTML = children.map(c =>
-        `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">${c.name}</span>`
-      ).join('');
-      document.querySelectorAll('#branchFilters button').forEach(btn => {
-        btn.classList.toggle('ring-2', btn.dataset.branch === branchId);
-        btn.classList.toggle('ring-indigo-500', btn.dataset.branch === branchId);
-      });
-      renderMap(true);
+    function applyZoom() {
+      const tx = (960 - 960 * zoomScale) / 2;
+      const ty = (760 - 760 * zoomScale) / 2;
+      mapContent.setAttribute('transform', `translate(${tx},${ty}) scale(${zoomScale})`);
     }
 
-    function showCenterInfo(center) {
-      const parent = MAIN_BRANCHES.find(b => b.id === center.parent);
-      document.getElementById('infoTitle').textContent = `فرع / مركز ${center.name}`;
-      document.getElementById('infoDesc').textContent = `يتبع لخطوط توزيع ${parent.name}.`;
-      document.getElementById('infoTags').innerHTML = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style="background:${parent.color}">${parent.short}</span>`;
-    }
-
-    function showUpcomingInfo() {
-      document.getElementById('infoTitle').textContent = UPCOMING_BRANCH.name;
-      document.getElementById('infoDesc').textContent = UPCOMING_BRANCH.desc;
-      document.getElementById('infoTags').innerHTML = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">قريباً</span>`;
-    }
-
+    document.getElementById('toggleZonesBtn').onclick = () => {
+      showZones = !showZones;
+      renderMap(false);
+    };
+    document.getElementById('toggleLabelsBtn').onclick = () => {
+      showLabels = !showLabels;
+      renderMap(false);
+    };
+    document.getElementById('replayBtn').onclick = () => renderMap(true);
     document.getElementById('resetBtn').onclick = () => {
       activeFilter = null;
-      document.getElementById('infoTitle').textContent = 'كل شبكة التوزيع';
-      document.getElementById('infoDesc').textContent = 'يعرض هذا المخطط خروج الأسهم وانتشارها من الفروع الرئيسية الخمسة نحو مراكز التوزيع الـ 16 المحددة.';
-      document.getElementById('infoTags').innerHTML = '';
-      document.querySelectorAll('#branchFilters button').forEach(btn => {
-        btn.classList.remove('ring-2', 'ring-indigo-500');
-      });
-      renderMap(true);
+      renderFilters();
+      renderMap(false);
+      resetInfoCard();
     };
-
-    document.getElementById('replayBtn').onclick = () => renderMap(true);
-
-    document.getElementById('zoomIn').onclick = () => {
-      zoomScale = Math.min(2.2, zoomScale + 0.15);
-      document.getElementById('mapContent').setAttribute('transform', `translate(${450*(1-zoomScale)}, ${360*(1-zoomScale)}) scale(${zoomScale})`);
-    };
-    document.getElementById('zoomOut').onclick = () => {
-      zoomScale = Math.max(0.75, zoomScale - 0.15);
-      document.getElementById('mapContent').setAttribute('transform', `translate(${450*(1-zoomScale)}, ${360*(1-zoomScale)}) scale(${zoomScale})`);
-    };
+    document.getElementById('zoomIn').onclick = () => { zoomScale = Math.min(1.6, +(zoomScale + 0.15).toFixed(2)); applyZoom(); };
+    document.getElementById('zoomOut').onclick = () => { zoomScale = Math.max(0.8, +(zoomScale - 0.15).toFixed(2)); applyZoom(); };
 
     renderFilters();
+    resetInfoCard();
     renderMap(true);
   </script>
 </body>
-</html>l
+</html>

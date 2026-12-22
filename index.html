@@ -12,7 +12,9 @@
     * { font-family: 'Cairo', sans-serif; box-sizing: border-box; }
     body { margin: 0; background: #060d1a; color: #e2e8f0; overflow-x: hidden; }
     .map-container { position: relative; width: 100%; height: calc(100vh - 68px); min-height: 600px; }
-    svg { width: 100%; height: 100%; display: block; }
+    svg { width: 100%; height: 100%; display: block; touch-action: none; }
+    #mapContent { transition: transform 0.2s ease-out; }
+    .dragging #mapContent { transition: none !important; }
     .glass-panel {
       background: rgba(11, 20, 38, 0.84);
       backdrop-filter: blur(14px);
@@ -94,9 +96,10 @@
       <button id="resetBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 text-xs sm:text-sm font-bold transition">
         عرض الكل
       </button>
-      <div class="hidden sm:flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-700/70">
-        <button id="zoomIn" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 font-bold text-cyan-300">+</button>
-        <button id="zoomOut" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 font-bold text-cyan-300">-</button>
+      <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-700/70">
+        <button id="zoomIn" title="تكبير" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 font-bold text-cyan-300">+</button>
+        <span id="zoomLevel" class="text-[11px] font-bold text-slate-300 px-1.5 min-w-[42px] text-center">100%</span>
+        <button id="zoomOut" title="تصغير" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 font-bold text-cyan-300">-</button>
       </div>
     </div>
   </header>
@@ -135,7 +138,7 @@
     </aside>
 
     <!-- Map Area -->
-    <main class="flex-1 relative overflow-hidden" style="background: radial-gradient(circle at 55% 42%, #112647 0%, #091529 58%, #050b16 100%);">
+    <main id="mapViewport" class="flex-1 relative overflow-hidden cursor-grab" style="background: radial-gradient(circle at 55% 42%, #112647 0%, #091529 58%, #050b16 100%);">
       <svg id="egyptSvg" viewBox="0 0 960 760" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="techGrid" width="32" height="32" patternUnits="userSpaceOnUse">
@@ -214,7 +217,7 @@
         color: '#38bdf8',
         markerId: 'arrow-alex',
         isStar: false,
-        desc: 'يغطي مرسى مطروح، البحيرة، والدقهلية.'
+        desc: 'يغطي مرسى مطروح، البحيرة، الدقهلية، ودمياط.'
       },
       {
         id: 'cairo',
@@ -244,7 +247,7 @@
         color: '#00f5d4',
         markerId: 'arrow-ismailia',
         isStar: false,
-        desc: 'يغطي السويس، بورسعيد، شمال سيناء، جنوب سيناء، ودمياط.'
+        desc: 'يغطي السويس، بورسعيد، شمال سيناء، وجنوب سيناء.'
       },
       {
         id: 'luxor',
@@ -268,12 +271,12 @@
       }
     ];
 
-    // Polygons showing the full geographic coverage area of each governorate
     const GOV_ZONES = [
-      // Alexandria branch (Blue)
+      // Alexandria branch (Blue) - includes Damietta
       { id: 'matrouh', name: 'مطروح', parent: 'alex', d: 'M 95 95 L 220 95 L 330 112 L 385 108 L 375 235 L 415 280 L 435 315 L 435 360 L 98 360 Z' },
       { id: 'beheira', name: 'البحيرة', parent: 'alex', d: 'M 385 108 L 420 105 L 470 102 L 470 215 L 375 235 Z' },
       { id: 'dakahlia', name: 'الدقهلية', parent: 'alex', d: 'M 520 108 L 570 108 L 580 160 L 535 170 L 515 155 Z' },
+      { id: 'damietta', name: 'دمياط', parent: 'alex', d: 'M 540 102 L 578 108 L 580 135 L 540 130 Z' },
 
       // Cairo branch (Crimson)
       { id: 'october', name: '6 أكتوبر', parent: 'cairo', d: 'M 375 235 L 470 215 L 485 285 L 435 315 L 415 280 Z' },
@@ -288,7 +291,6 @@
       { id: 'qalyubia', name: 'القليوبية', parent: 'gharbia', d: 'M 515 170 L 545 170 L 545 235 L 515 235 Z' },
 
       // Ismailia branch (Teal)
-      { id: 'damietta', name: 'دمياط', parent: 'ismailia', d: 'M 540 102 L 578 108 L 580 135 L 540 130 Z' },
       { id: 'portsaid', name: 'بورسعيد', parent: 'ismailia', d: 'M 578 108 L 620 115 L 620 155 L 580 155 Z' },
       { id: 'suez', name: 'السويس', parent: 'ismailia', d: 'M 580 215 L 645 215 L 655 275 L 585 275 Z' },
       { id: 'northsinai', name: 'شمال سيناء', parent: 'ismailia', d: 'M 620 115 L 680 98 L 718 118 L 732 215 L 605 238 Z' },
@@ -309,6 +311,7 @@
       { id: 'matrouh', name: 'مطروح', x: 245, y: 225, parent: 'alex' },
       { id: 'beheira', name: 'البحيرة', x: 430, y: 175, parent: 'alex' },
       { id: 'dakahlia', name: 'الدقهلية', x: 545, y: 142, parent: 'alex' },
+      { id: 'damietta', name: 'دمياط', x: 558, y: 112, parent: 'alex' },
 
       { id: 'giza', name: 'الجيزة', x: 505, y: 268, parent: 'cairo' },
       { id: 'october', name: '6 أكتوبر', x: 415, y: 278, parent: 'cairo' },
@@ -320,7 +323,6 @@
       { id: 'monufia', name: 'المنوفية', x: 486, y: 198, parent: 'gharbia' },
       { id: 'qalyubia', name: 'القليوبية', x: 526, y: 218, parent: 'gharbia' },
 
-      { id: 'damietta', name: 'دمياط', x: 558, y: 112, parent: 'ismailia' },
       { id: 'portsaid', name: 'بورسعيد', x: 598, y: 124, parent: 'ismailia' },
       { id: 'suez', name: 'السويس', x: 625, y: 245, parent: 'ismailia' },
       { id: 'northsinai', name: 'شمال سيناء', x: 678, y: 172, parent: 'ismailia' },
@@ -339,6 +341,7 @@
       { from: 'alex', to: 'matrouh', d: 'M 418 132 Q 320 155 245 225' },
       { from: 'alex', to: 'beheira', d: 'M 418 132 Q 425 152 430 175' },
       { from: 'alex', to: 'dakahlia', d: 'M 418 132 Q 480 124 545 142' },
+      { from: 'alex', to: 'damietta', d: 'M 418 132 Q 488 106 558 112' },
       { from: 'cairo', to: 'giza', d: 'M 525 242 Q 514 256 505 268' },
       { from: 'cairo', to: 'october', d: 'M 525 242 Q 470 258 415 278' },
       { from: 'cairo', to: 'benisuef', d: 'M 525 242 Q 518 282 512 322' },
@@ -347,7 +350,6 @@
       { from: 'gharbia', to: 'kafr', d: 'M 492 184 Q 494 152 495 124' },
       { from: 'gharbia', to: 'monufia', d: 'M 492 184 Q 488 190 486 198' },
       { from: 'gharbia', to: 'qalyubia', d: 'M 492 184 Q 510 202 526 218' },
-      { from: 'ismailia', to: 'damietta', d: 'M 602 205 Q 582 155 558 112' },
       { from: 'ismailia', to: 'portsaid', d: 'M 602 205 Q 600 162 598 124' },
       { from: 'ismailia', to: 'suez', d: 'M 602 205 Q 614 226 625 245' },
       { from: 'ismailia', to: 'northsinai', d: 'M 602 205 Q 642 186 678 172' },
@@ -367,12 +369,21 @@
     const govLabelsLayer = document.getElementById('govLabelsLayer');
     const markersLayer = document.getElementById('markersLayer');
     const branchFilters = document.getElementById('branchFilters');
+    const mapViewport = document.getElementById('mapViewport');
+    const egyptSvg = document.getElementById('egyptSvg');
     const mapContent = document.getElementById('mapContent');
+    const zoomLevelEl = document.getElementById('zoomLevel');
 
     let activeFilter = null;
     let showLabels = true;
     let showZones = true;
+
     let zoomScale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
 
     function starPath(cx, cy, outerR, innerR) {
       const pts = [];
@@ -435,7 +446,7 @@
     function resetInfoCard() {
       setInfoCard(
         'كل شبكة التوزيع',
-        'اضغط على أي محافظة أو فرع لعرض النطاق الجغرافي الكامل للتغطية.',
+        'اضغط على أي محافظة أو فرع لعرض النطاق الجغرافي الكامل للتغطية. يمكنك التكبير بعجلة الماوس وسحب الخريطة.',
         WAREHOUSES.map(w => w.short),
         '#38bdf8'
       );
@@ -449,7 +460,6 @@
       govLabelsLayer.innerHTML = '';
       markersLayer.innerHTML = '';
 
-      // 1. Governorate Coverage Zones
       if (showZones) {
         GOV_ZONES.forEach(z => {
           const wh = WAREHOUSES.find(w => w.id === z.parent);
@@ -466,7 +476,6 @@
         });
       }
 
-      // 2. Routes with dark halo + neon stroke
       ROUTES.forEach((r, idx) => {
         const wh = WAREHOUSES.find(w => w.id === r.from);
         const isDimmed = activeFilter && activeFilter !== r.from;
@@ -504,7 +513,6 @@
         }
       });
 
-      // 3. Origin Pulses
       WAREHOUSES.forEach(w => {
         if (activeFilter && activeFilter !== w.id) return;
         const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -518,7 +526,6 @@
         pulsesLayer.appendChild(ring);
       });
 
-      // 4. Province Dots & Labels
       ALL_PROVINCES.forEach(p => {
         const isDimmed = activeFilter && activeFilter !== p.parent;
         const grp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -555,7 +562,6 @@
         markersLayer.appendChild(grp);
       });
 
-      // 5. Warehouse Pins
       WAREHOUSES.forEach(w => {
         const isDimmed = activeFilter && activeFilter !== w.id;
         const grp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -598,11 +604,56 @@
       });
     }
 
-    function applyZoom() {
-      const tx = (960 - 960 * zoomScale) / 2;
-      const ty = (760 - 760 * zoomScale) / 2;
+    function applyTransform() {
+      const tx = (960 - 960 * zoomScale) / 2 + panX;
+      const ty = (760 - 760 * zoomScale) / 2 + panY;
       mapContent.setAttribute('transform', `translate(${tx},${ty}) scale(${zoomScale})`);
+      zoomLevelEl.textContent = `${Math.round(zoomScale * 100)}%`;
     }
+
+    function setZoom(nextScale) {
+      zoomScale = Math.min(2.6, Math.max(0.75, +nextScale.toFixed(2)));
+      if (zoomScale <= 1) {
+        panX = 0;
+        panY = 0;
+      }
+      applyTransform();
+    }
+
+    document.getElementById('zoomIn').onclick = () => setZoom(zoomScale + 0.25);
+    document.getElementById('zoomOut').onclick = () => setZoom(zoomScale - 0.25);
+
+    egyptSvg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.15 : -0.15;
+      setZoom(zoomScale + delta);
+    }, { passive: false });
+
+    egyptSvg.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      mapViewport.classList.add('dragging', 'cursor-grabbing');
+      mapViewport.classList.remove('cursor-grab');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const rect = egyptSvg.getBoundingClientRect();
+      const scaleRatioX = 960 / rect.width;
+      const scaleRatioY = 760 / rect.height;
+      panX = (e.clientX - startX) * scaleRatioX;
+      panY = (e.clientY - startY) * scaleRatioY;
+      applyTransform();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      mapViewport.classList.remove('dragging', 'cursor-grabbing');
+      mapViewport.classList.add('cursor-grab');
+    });
 
     document.getElementById('toggleZonesBtn').onclick = () => {
       showZones = !showZones;
@@ -615,16 +666,18 @@
     document.getElementById('replayBtn').onclick = () => renderMap(true);
     document.getElementById('resetBtn').onclick = () => {
       activeFilter = null;
+      panX = 0;
+      panY = 0;
+      setZoom(1);
       renderFilters();
       renderMap(false);
       resetInfoCard();
     };
-    document.getElementById('zoomIn').onclick = () => { zoomScale = Math.min(1.6, +(zoomScale + 0.15).toFixed(2)); applyZoom(); };
-    document.getElementById('zoomOut').onclick = () => { zoomScale = Math.max(0.8, +(zoomScale - 0.15).toFixed(2)); applyZoom(); };
 
     renderFilters();
     resetInfoCard();
     renderMap(true);
+    applyTransform();
   </script>
 </body>
 </html>
